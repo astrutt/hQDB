@@ -2,7 +2,7 @@
 
 # ==============================================================================
 # hQDB (hacker Quote Database) Installer & Updater
-# Version: 1.1.0
+# Version: 1.1.7
 # ==============================================================================
 
 # Strict mode: exit on error, undefined variables, and pipe failures
@@ -67,6 +67,12 @@ CREATE TABLE IF NOT EXISTS ip_tracking (
     target_id INTEGER DEFAULT 0,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- The vote check and the submit flood check look rows up by IP address (and
+-- quote id). Without this index every vote reads the whole table.
+-- On an existing install with a large ip_tracking table the first build can
+-- take a while; votes and submissions wait until it finishes.
+CREATE INDEX IF NOT EXISTS idx_ip_tracking_ip_target ON ip_tracking(ip_address, target_id);
 EOF
 
 # 4. Check & Seed Moderators

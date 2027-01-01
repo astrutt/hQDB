@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to the hQDB project will be documented in this file.
 
+## [1.1.7] - 2027-01-01
+### Fixed
+- Vote handling read the entire `ip_tracking` table on every `?vote=` request, because the table had no index. With millions of rows (mostly crawler traffic following the vote links) each vote cost seconds of CPU. Added `idx_ip_tracking_ip_target` on `(ip_address, target_id)`, which also serves the submit flood-control lookup.
+### Changed
+- `install.sh` creates the index on new installs and adds it to existing ones when re-run (`CREATE INDEX IF NOT EXISTS`, safe to repeat).
+
 ## [1.1.6] - 2026-03-27
 ### Changed
 - Hardened the flagging system: `[ x ]` drop operator is now strictly limited to authenticated moderators and administrators.
