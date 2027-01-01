@@ -1,5 +1,5 @@
 # hQDB (hacker Quote Database)
-**Version:** 1.1.7
+**Version:** 1.1.8
 
 hQDB is a lightweight, SQLite-backed archive designed to preserve network history, out-of-context IRC highlights, and terminal output.
 

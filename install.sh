@@ -2,7 +2,7 @@
 
 # ==============================================================================
 # hQDB (hacker Quote Database) Installer & Updater
-# Version: 1.1.7
+# Version: 1.1.8
 # ==============================================================================
 
 # Strict mode: exit on error, undefined variables, and pipe failures
@@ -95,8 +95,8 @@ fi
 # 5. Deploy Web Files
 echo "Syncing application files to web root..."
 if [ -d "$REPO_DIR" ]; then
-    # Exclude git, the installer, the python bot script, AND the .htaccess file
-    rsync -av --exclude='.git*' --exclude='install.sh' --exclude='hqdb.py' --exclude='.htaccess' "$REPO_DIR/" "$WEB_DIR/"
+    # Exclude git, the installer, the python bot script, the extras folder, AND the .htaccess file
+    rsync -av --exclude='.git*' --exclude='install.sh' --exclude='hqdb.py' --exclude='.htaccess' --exclude='extras' "$REPO_DIR/" "$WEB_DIR/"
 else
     echo "Warning: Source directory $REPO_DIR not found. Skipping file sync."
 fi

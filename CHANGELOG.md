@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to the hQDB project will be documented in this file.
 
+## [1.1.8] - 2027-01-01
+### Changed
+- Voting is now POST only. The `[ + | - ]` controls are form buttons instead of links, so web crawlers that follow every link no longer cast votes. Still one click, no login or JavaScript. The one-vote-per-IP-per-quote rule is unchanged.
+- Old vote links (`?vote=up&id=N`) no longer count a vote; they redirect (301) to the quote.
+- After voting, the visitor returns to the page the form was on instead of the `Referer` header's address.
+### Added
+- `extras/hqdb-robots-wp.php`: optional WordPress must-use plugin that adds `Disallow: /hqdb*vote=` to the generated `robots.txt`, so crawlers stop requesting the old vote links. `install.sh` does not copy `extras/` into the web root.
+
 ## [1.1.7] - 2027-01-01
 ### Fixed
 - Vote handling read the entire `ip_tracking` table on every `?vote=` request, because the table had no index. With millions of rows (mostly crawler traffic following the vote links) each vote cost seconds of CPU. Added `idx_ip_tracking_ip_target` on `(ip_address, target_id)`, which also serves the submit flood-control lookup.

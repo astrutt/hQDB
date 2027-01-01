@@ -1,7 +1,7 @@
 <?php
 // index.php
-// Version: 1.1.6
-// Last Updated: 2026-03-27
+// Version: 1.1.8
+// Last Updated: 2027-01-01
 
 require_once 'db.php';
 require_once 'auth.php'; // Properly load the existing Auth class
@@ -14,9 +14,18 @@ $auth = new Auth();
 $isMod = $auth->checkSession();
 
 // --- 2. Handle Voting Logic ---
-if (isset($_GET['vote']) && isset($_GET['id'])) {
-    $quoteId = (int)$_GET['id'];
-    $voteType = $_GET['vote'] === 'up' ? 'upvote' : 'downvote';
+// Votes are accepted by POST only (the [ + | - ] buttons). They used to be plain
+// GET links, which web crawlers followed, casting votes by the million.
+// Old-style vote links no longer count: they redirect to the quote itself.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && isset($_GET['vote'])) {
+    $quoteId = (int)($_GET['id'] ?? 0);
+    header("Location: " . ($quoteId > 0 ? '?v=view&id=' . $quoteId : '?v=latest'), true, 301);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vote']) && isset($_POST['id'])) {
+    $quoteId = (int)$_POST['id'];
+    $voteType = $_POST['vote'] === 'up' ? 'upvote' : 'downvote';
     $scoreChange = $voteType === 'upvote' ? 1 : -1;
 
     $stmt = $db->prepare("SELECT COUNT(*) FROM ip_tracking WHERE ip_address = :ip AND target_id = :id AND action IN ('upvote', 'downvote')");
@@ -35,7 +44,9 @@ if (isset($_GET['vote']) && isset($_GET['id'])) {
             $db->rollBack();
         }
     }
-    header("Location: " . ($_SERVER['HTTP_REFERER'] ?? '?v=latest'));
+    // The vote form posts to the page it is on, so send the visitor back there.
+    $back = $_SERVER['QUERY_STRING'] ?? '';
+    header("Location: " . ($back !== '' ? '?' . $back : '?v=latest'), true, 303);
     exit;
 }
 
@@ -143,6 +154,9 @@ $quotes = $stmt->fetchAll();
         .quote-body { background: #000; padding: 10px; border-bottom: 1px solid #222; border-right: 1px solid #222; overflow-x: auto; }
         .quote-body pre { margin: 0; white-space: pre-wrap; color: #e0e0e0; }
         .score { font-weight: bold; color: #ffffff; }
+        .vote-form { display: inline; margin: 0; }
+        .vote-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: #00ff00; cursor: pointer; }
+        .vote-btn:hover { color: #ffffff; background: #005500; }
 
         .pagination { margin-top: 30px; text-align: center; font-weight: bold; }
         .pagination a { margin: 0 3px; padding: 3px 7px; border: 1px solid #333; }
@@ -192,7 +206,7 @@ $quotes = $stmt->fetchAll();
             <div class="quote-block">
                 <div class="quote-header">
                     <a href="?v=view&id=<?= $q['id'] ?>">#<?= $q['id'] ?></a>
-                    <span>[ <a href="?vote=up&id=<?= $q['id'] ?>">+</a> | <a href="?vote=down&id=<?= $q['id'] ?>">-</a> 
+                    <span>[ <form method="post" class="vote-form"><input type="hidden" name="id" value="<?= $q['id'] ?>"><button type="submit" name="vote" value="up" class="vote-btn" title="Vote up">+</button> | <button type="submit" name="vote" value="down" class="vote-btn" title="Vote down">-</button></form> 
                     <?php if ($isMod): ?>
                         | <a href="?flag=1&id=<?= $q['id'] ?>" class="mod-flag" title="Mod Action: Send back to queue" onclick="return confirm('MOD: Execute DROP? Send quote #<?= $q['id'] ?> back to moderation queue?');">x</a> 
                     <?php endif; ?>
